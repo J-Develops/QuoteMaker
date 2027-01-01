@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JDevelops quote maker</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; background: #0b0f1d; color: #f3f5fb; font: 15px/1.5 Inter, system-ui, sans-serif; }
+h1, h2, .brand, .total { font-family: "Space Grotesk", sans-serif; }
+h1 { margin: 0 0 1rem; font-size: 2.5rem; }
+.brand { font-size: 1.6rem; font-weight: 700; }
+.brand span, .accent { color: #4de3e8; }
+main { max-width: 76rem; margin: auto; padding: 1.5rem; display: grid; gap: 2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr)); align-items: start; }
+form { background: #141a2e; border: 1px solid #ffffff17; border-radius: 1rem; padding: 1.5rem; }
+label { display: block; margin-bottom: .8rem; }
+input, select, textarea { display: block; width: 100%; margin-top: .3rem; padding: .7rem; border: 1px solid #ffffff30; border-radius: .5rem; background: #0b0f1d; color: #fff; font: inherit; }
+fieldset { border: 1px solid #ffffff17; border-radius: .6rem; margin: 0 0 1rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: .4rem; }
+.pick, .check { display: flex; gap: .5rem; align-items: center; margin: 0; }
+.pick { padding: .6rem; border: 1px solid #ffffff20; border-radius: .5rem; cursor: pointer; }
+.pick:has(:checked) { border-color: #4de3e8; background: #4f7cff33; }
+.pick input, .check input { width: auto; margin: 0; accent-color: #4f7cff; }
+.pick b { margin-left: auto; color: #4de3e8; }
+.check { margin-bottom: .8rem; }
+button { width: 100%; min-height: 48px; border: 0; border-radius: .6rem; background: #4f7cff; color: #07102b; font: 600 1rem Inter, sans-serif; cursor: pointer; }
+:focus-visible { outline: 2px solid #4de3e8; outline-offset: 2px; }
+article { background: linear-gradient(160deg, #16285c, #0c1533 45%, #0b0f1d); border: 1px solid #4f7cff80; border-radius: 1rem; padding: 2.25rem; box-shadow: 0 0 40px #4f7cff40; overflow-wrap: anywhere; }
+.top, .parties { display: flex; justify-content: space-between; gap: 1.5rem; flex-wrap: wrap; }
+.top { border-bottom: 3px solid #4f7cff; padding-bottom: 1.25rem; }
+.top h2 { margin: 0; font-size: 2.25rem; letter-spacing: .08em; }
+.right { text-align: right; }
+.muted { color: #b7c2e0; }
+.cap { color: #4de3e8; font-size: .8rem; font-weight: 600; }
+table { width: 100%; border-collapse: collapse; margin: 1.5rem 0; }
+th { background: #4f7cff; color: #07102b; text-align: left; }
+th, td { padding: .6rem .8rem; }
+td { border-bottom: 1px solid #ffffff1f; }
+th:last-child, td:last-child { text-align: right; }
+tr { break-inside: avoid; }
+#totals { margin-left: auto; max-width: 20rem; break-inside: avoid; }
+#totals div { display: flex; justify-content: space-between; padding: .25rem .8rem; }
+#totals .total { margin-top: .5rem; padding: .75rem .8rem; border: 1px solid #4de3e8; border-radius: .5rem; background: #4f7cff33; font-size: 1.5rem; font-weight: 700; }
+.sign { display: flex; gap: 2rem; margin-top: 3rem; break-inside: avoid; }
+.sign span { flex: 1; border-top: 1px solid #ffffff80; padding-top: .4rem; }
+#qNotes { white-space: pre-wrap; }
+.custom { display: grid; grid-template-columns: minmax(0, 1fr) 6rem 5rem; gap: .5rem; align-items: end; }
+#cError { color: #ffb4b4; }
+@media print {
+  @page { margin: 0; }
+  html, body { background: #0c1533; }
+  form { display: none; }
+  main { display: block; padding: 0; max-width: none; }
+  article { border: 0; border-radius: 0; box-shadow: none; min-height: 100vh; padding: 14mm; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+}
+</style>
+</head>
+<body>
+<main>
+  <form id="form">
+    <div class="brand">J<span>Develops</span></div>
+    <h1>Quote maker</h1>
+    <label>Client name<input id="client"></label>
+    <label>Project<input id="project"></label>
+    <label>Plan<select id="plan"></select></label>
+    <p class="cap">Click the features you want</p>
+    <fieldset id="features" aria-label="Website features"></fieldset>
+    <p class="cap">Custom feature ($15 minimum)</p>
+    <div class="custom"><input id="cName" aria-label="Custom feature name" placeholder="What is it?"><input id="cPrice" aria-label="Custom price" type="number" min="15" step="0.01" placeholder="Price"><button type="button" id="cAdd">Add</button></div>
+    <p id="cError" role="alert"></p>
+    <label>Discount (CAD)<input id="discount" type="number" min="0" step="0.01"></label>
+    <label class="check"><input id="hst" type="checkbox">Add 13% HST (only if you are registered)</label>
+    <label>Valid for (days)<input id="days" type="number" min="1" value="30"></label>
+    <label>Notes<textarea id="notes" rows="3">Hosting, domains, subscriptions, paid APIs and ad budgets are not included unless listed.</textarea></label>
+    <button type="button" id="print">Download PDF</button>
+  </form>
+  <article>
+    <div class="top">
+      <div><div class="brand">J<span>Develops</span></div><div class="muted">Digital Solutions. Smarter Businesses. Better Experiences.<br>Scarborough, Ontario</div></div>
+      <div class="right"><h2>QUOTE</h2><div id="number" class="accent"></div></div>
+    </div>
+    <div class="parties">
+      <p><span class="cap">Prepared for</span><br><b id="qClient"></b><br><span id="qProject" class="muted"></span></p>
+      <p class="right"><span class="cap">Date</span> <span id="date"></span><br><span class="cap">Valid until</span> <span id="until"></span></p>
+    </div>
+    <table><thead><tr><th>Description</th><th>Amount (CAD)</th></tr></thead><tbody id="rows"></tbody></table>
+    <div id="totals"></div>
+    <p id="included" class="muted"></p>
+    <p id="qNotes" class="muted"></p>
+    <div class="sign"><span>Client signature</span><span>Date</span></div>
+  </article>
+</main>
+<script>
+// Change any price here (CAD)
+const features = [
+  ['Home page', 40], ['About page', 20], ['Services page', 25], ['Mobile-responsive design', 25],
+  ['Contact form', 25], ['Quote request form', 35], ['Online booking', 90], ['Photo gallery', 30],
+  ['Portfolio', 35], ['Blog', 60], ['FAQ section', 15], ['Testimonials', 15], ['Pricing section', 20],
+  ['Google Map', 15], ['Social media links', 15], ['Newsletter signup', 25], ['Search', 35],
+  ['User login', 120], ['Admin dashboard', 250], ['Online store', 200], ['Shopping cart and checkout', 150],
+  ['Payment integration', 120], ['Live chat', 50], ['AI chatbot', 200], ['Workflow automation', 150],
+  ['Basic SEO setup', 40], ['Analytics', 20], ['Animations', 45], ['Dark mode', 25], ['Multiple languages', 100]
+];
+const plans = [['No plan (features only)', 0], ['Starter', 100], ['Intermediate', 499], ['Expert', 1499]];
+
+const $ = id => document.getElementById(id);
+const money = v => v.toLocaleString('en-CA', { style: 'currency', currency: 'CAD' });
+const cents = v => Math.round(v * 100) / 100;
+const now = new Date();
+const quoteNumber = 'JD-' + now.toLocaleDateString('en-CA').replaceAll('-', '') + '-' + String(now.getTime()).slice(-4);
+
+function el(tag, text = '', className = '') {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  node.className = className;
+  return node;
+}
+function totalLine(label, value, className) {
+  const row = el('div', '', className);
+  row.append(el('span', label), el('span', value));
+  return row;
+}
+
+plans.forEach(([name, price], i) => $('plan').add(new Option(price ? `${name} (${money(price)})` : name, i)));
+function addPick([name, price], i, checked) {
+  const label = el('label', '', 'pick');
+  const box = el('input');
+  box.type = 'checkbox';
+  box.value = i;
+  box.checked = checked;
+  label.append(box, el('span', name), el('b', '$' + price));
+  $('features').append(label);
+}
+features.forEach((feature, i) => addPick(feature, i, false));
+
+function addCustom() {
+  const name = $('cName').value.trim();
+  const price = cents(parseFloat($('cPrice').value));
+  if (!name || !(price >= 15)) {
+    $('cError').textContent = 'Enter a name and a price of $15 or more.';
+    return;
+  }
+  features.push([name, price]);
+  addPick([name, price], features.length - 1, true);
+  $('cName').value = $('cPrice').value = $('cError').textContent = '';
+  update();
+}
+$('cAdd').addEventListener('click', addCustom);
+for (const id of ['cName', 'cPrice']) $(id).addEventListener('keydown', e => {
+  if (e.key === 'Enter') { e.preventDefault(); addCustom(); }
+});
+
+function update() {
+  const [planName, planPrice] = plans[$('plan').value];
+  const lines = planPrice ? [[planName + ' plan (starting price)', planPrice]] : [];
+  $('features').querySelectorAll(':checked').forEach(box => lines.push(features[box.value]));
+
+  const rows = lines.map(([name, price]) => {
+    const tr = el('tr');
+    tr.append(el('td', name), el('td', money(price)));
+    return tr;
+  });
+  if (!rows.length) {
+    const tr = el('tr');
+    tr.append(el('td', 'No items selected yet'), el('td'));
+    rows.push(tr);
+  }
+  $('rows').replaceChildren(...rows);
+
+  const subtotal = lines.reduce((sum, line) => sum + line[1], 0);
+  const discount = Math.min(Math.max(0, parseFloat($('discount').value) || 0), subtotal);
+  const tax = $('hst').checked ? cents((subtotal - discount) * 0.13) : 0;
+  const totals = [totalLine('Subtotal', money(subtotal))];
+  if (discount) totals.push(totalLine('Discount', '-' + money(discount)));
+  if ($('hst').checked) totals.push(totalLine('HST (13%)', money(tax)));
+  totals.push(totalLine('Total', money(cents(subtotal - discount + tax)), 'total'));
+  $('totals').replaceChildren(...totals);
+
+  const until = new Date(now);
+  until.setDate(until.getDate() + (parseInt($('days').value, 10) || 30));
+  $('number').textContent = quoteNumber;
+  $('date').textContent = now.toLocaleDateString('en-CA');
+  $('until').textContent = until.toLocaleDateString('en-CA');
+  $('qClient').textContent = $('client').value || 'Client name';
+  $('qProject').textContent = $('project').value;
+  $('qNotes').textContent = $('notes').value;
+  $('included').textContent = planPrice ? `Final ${planName} plan pricing depends on project scope.` : '';
+}
+
+$('form').addEventListener('input', update);
+$('form').addEventListener('change', update);
+$('form').addEventListener('submit', e => e.preventDefault());
+$('print').addEventListener('click', () => {
+  document.title = 'JDevelops ' + quoteNumber; // becomes the PDF file name
+  window.print();
+});
+update();
+</script>
+</body>
+</html>
