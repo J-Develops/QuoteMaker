@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>JDevelops Quote Maker</title>
+<title>JDevelops quote maker</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <style>
 * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -59,7 +59,7 @@ tr { break-inside: avoid; }
 <main>
   <form id="form">
     <div class="brand">J<span>Develops</span></div>
-    <h1>Quote Maker</h1>
+    <h1>Quote maker</h1>
     <label>Client name<input id="client"></label>
     <label>Project<input id="project"></label>
     <label>Plan<select id="plan"></select></label>
@@ -73,6 +73,8 @@ tr { break-inside: avoid; }
     <label>Valid for (days)<input id="days" type="number" min="1" value="30"></label>
     <label>Notes<textarea id="notes" rows="3">Hosting, domains, subscriptions, paid APIs and ad budgets are not included unless listed.</textarea></label>
     <button type="button" id="print">Download PDF</button>
+    <p><button type="button" id="send">Send to admin</button></p>
+    <p id="sent" role="status"></p>
   </form>
   <article>
     <div class="top">
@@ -195,6 +197,19 @@ $('print').addEventListener('click', () => {
   window.print();
 });
 update();
+</script>
+<script>
+// Queues the quote for the admin system (works when both are on the same site)
+$('send').addEventListener('click', () => {
+  const items = [...$('rows').rows].map(r => ({ name: r.cells[0].textContent, amount: r.cells[1].textContent })).filter(i => i.amount);
+  const total = Number(document.querySelector('#totals .total span:last-child').textContent.replace(/[^0-9.]/g, ''));
+  try {
+    const list = JSON.parse(localStorage.getItem('jd-pending-quotes') || '[]').filter(q => q.quote_id !== quoteNumber);
+    list.push({ quote_id: quoteNumber, client: $('client').value, project: $('project').value, total, items });
+    localStorage.setItem('jd-pending-quotes', JSON.stringify(list));
+    $('sent').textContent = quoteNumber + ' is ready to import in the admin.';
+  } catch { $('sent').textContent = 'Could not save in this browser.'; }
+});
 </script>
 </body>
 </html>
